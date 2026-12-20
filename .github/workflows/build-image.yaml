@@ -39,13 +39,13 @@ jobs:
         if: ${{ !inputs.release }}
         uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
         with:
-          install_args: --locked jactionlint
+          install_args: --locked arbitre
 
       - name: Lint workflows
         if: ${{ !inputs.release }}
         env:
           GH_TOKEN: ${{ github.token }}
-        run: jactionlint --online --shellcheck= --format github
+        run: arbitre --online --shellcheck= --format github
 
       - name: Get Bake Vars
         uses: $/.github/actions/bake-vars
