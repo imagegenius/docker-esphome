@@ -1,18 +1,21 @@
 package main
 
 import (
+	"cmp"
+	"os"
 	"testing"
 
-	helpers "github.com/hydazz/containers/tests"
+	"github.com/stretchr/testify/require"
+	"github.com/testcontainers/testcontainers-go"
+	"github.com/testcontainers/testcontainers-go/wait"
 )
 
-func Test(t *testing.T) {
-	image := helpers.GetTestImage("esphome:local")
-	t.Logf("testing image: %s", image)
-
-	helpers.RequireHTTPEndpoint(t, image, helpers.HTTPTestConfig{
-		Port:       "6052",
-		Path:       "/version",
-		StatusCode: 200,
-	}, nil)
+func TestVersionEndpoint(t *testing.T) {
+	image := cmp.Or(os.Getenv("TEST_IMAGE"), "esphome:local")
+	c, err := testcontainers.Run(t.Context(), image,
+		testcontainers.WithExposedPorts("6052/tcp"),
+		testcontainers.WithWaitStrategy(wait.ForHTTP("/version").WithPort("6052/tcp")),
+	)
+	testcontainers.CleanupContainer(t, c)
+	require.NoError(t, err)
 }
